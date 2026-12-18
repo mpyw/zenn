@@ -312,7 +312,7 @@
 
     .vis-file {
       position: relative;
-      padding: clamp(19px, 1.8vw, 26px) 9px 9px;
+      padding: 0 9px 9px;
       background: #fff;
       border: 2px solid #a9bac7;
       border-radius: 9px;
@@ -326,8 +326,8 @@
 
     .vis-file::before {
       content: attr(data-name);
-      position: absolute;
-      inset: 0 0 auto;
+      display: block;
+      margin: 0 -9px 6px;
       padding: 4px 8px;
       color: #526277;
       background: #edf2f5;
@@ -335,6 +335,8 @@
       border-radius: 7px 7px 0 0;
       font: 750 clamp(9px, .88vw, 13px)/1.35 ui-monospace, SFMono-Regular, Menlo, monospace;
     }
+
+    .vis-art code + code { margin-top: 4px; }
 
     .vis-art code {
       display: block;
@@ -506,6 +508,9 @@
     #slide-intro-b .big-number { font-size: clamp(36px, 4.6vw, 66px); }
     #slide-intro-a .quote,
     #slide-intro-b .quote { margin-top: 16px !important; }
+
+    #slide-3 .package-diagram { min-height: 250px; }
+    #slide-3 .quote { font-size: clamp(18px, 2.1vw, 31px); }
 
     #slide-5 h2 { margin-bottom: 24px; }
     #slide-5 .card { padding-block: clamp(14px, 1.5vw, 22px); }
@@ -904,6 +909,13 @@
       font-size: clamp(12px, 1vw, 15px);
       font-weight: 800;
     }
+    .scope-default {
+      display: block;
+      margin-top: 2px;
+      color: var(--muted);
+      font-size: clamp(11px, .95vw, 14px);
+      font-weight: 700;
+    }
     .rule-card.qualify .default { color: #9b4035; background: var(--coral-soft); }
 
     .original-boundaries {
@@ -1000,7 +1012,8 @@
       .vis-head { margin-bottom: 8px; padding-bottom: 7px; }
       .vis-name { font-size: 15px; }
       .vis-pkg { padding: 15px 7px 7px; border-radius: 9px; }
-      .vis-file { padding: 16px 6px 6px; border-radius: 7px; }
+      .vis-file { padding: 0 6px 6px; border-radius: 7px; }
+      .vis-file::before { margin: 0 -6px 4px; }
       .vis-link { height: 22px; }
       .vis-tag { padding: 1px 5px; font-size: 9px; }
       .vis-note { margin-top: 7px; font-size: 10px; }
@@ -1019,7 +1032,7 @@
 
     @media print {
       html, body { background: white; }
-      .deck { display: block; padding: 0; }
+      .deck { display: block; padding: 0; overflow: hidden; }
       .slide {
         width: 13.333in;
         height: 7.5in;
@@ -1048,20 +1061,20 @@
     <section class="slide title-slide" id="slide-1" data-slide="01 / 16">
       <div class="kicker">Go × Static Analysis × AI</div>
       <h1>AI が書く Go コードの<br><span class="accent">品質を劇的に向上させる</span><br>Linter: “declscope”</h1>
-      <p class="subtitle">フラットなパッケージのまま、内側に境界を引く</p>
+      <p class="subtitle">フラットなパッケージに内部境界検査を設ける</p>
       <p class="former-title small">旧題: Go のフラットなパッケージに「ファイル単位の private」を</p>
       <p class="meta">mpyw / Accenture Japan Ltd　　2026</p>
       <div class="emblem" aria-hidden="true">✨</div>
-      <aside class="notes">今日は Go のパッケージを細かく分けずに、パッケージの内側へ境界を持ち込む話です。</aside>
+      <aside class="notes">今日は Go のパッケージを細かく分けずに、パッケージに内部境界の検査を設ける話です。</aside>
     </section>
 
     <section class="slide" id="slide-intro-a" data-slide="02 / 16">
       <div class="kicker">The language</div>
-      <h2>Go は、<span class="accent">誰が書いても同じようになる</span>言語</h2>
+      <h2>Go は<span class="accent">誰が書いても同じようになる</span>言語</h2>
       <div class="grid-2">
         <div class="card coral">
           <span class="big-number" style="color:var(--coral)">かつて</span>
-          <h3>代償は<strong class="warning">記述量</strong></h3>
+          <h3><strong class="warning">冗長すぎる</strong>記述量</h3>
           <ul>
             <li>三項演算子もメタプログラミングも無い</li>
             <li>他の言語なら 1 行、Go では 5 行</li>
@@ -1069,37 +1082,37 @@
         </div>
         <div class="card cyan">
           <span class="big-number">いま</span>
-          <h3>代償だけが<strong>消えた</strong></h3>
+          <h3><strong>AI が全部書いてくれる</strong></h3>
           <ul>
-            <li>定型を打ち込むコストは AI がほぼゼロに</li>
-            <li>残るのは<strong>読めば意味が一意</strong>という性質</li>
+            <li>定型処理の記述コストは AI でほぼゼロに</li>
+            <li>残るのは<strong>処理が自明で読みやすい</strong>という性質</li>
           </ul>
         </div>
       </div>
-      <p class="quote">素朴さは、AI 時代に<span class="accent">評価が反転した</span>特性</p>
+      <p class="quote">Go の素朴さは AI 時代に<span class="accent">短所から長所に変わった</span></p>
     </section>
 
     <section class="slide" id="slide-intro-b" data-slide="03 / 16">
       <div class="kicker">Where quality comes from</div>
-      <h2>では、Go のコード品質は<span class="accent">何で決まるのか</span></h2>
+      <h2>では Go のコード品質は<span class="accent">何で決まるのか</span></h2>
       <div class="grid-2">
         <div class="card">
           <span class="big-number" style="color:var(--muted)">細部</span>
-          <h3>書きぶりの技巧</h3>
-          <p>ショートハンドや言語機能の使いこなし。<span class="accent">AI に任せてよい部分</span>。</p>
+          <h3>コーディングスタイル</h3>
+          <p>ショートハンドや言語機能の使いこなし。<br><span class="accent">AI に任せてよい部分</span>。</p>
         </div>
         <div class="card cyan">
           <span class="big-number">大局</span>
           <h3>コードベースの整理</h3>
-          <p>どこに宣言を置き、どこに境界を引くか。<strong class="warning">AI は勝手に整えない。</strong></p>
+          <p>どこに宣言を置き、どこに境界を設けるか。<br><strong class="warning">AI は判断を見誤ることも多い。</strong></p>
         </div>
       </div>
-      <p class="quote">整理の道具は <code>package</code> だけ —— それが<span class="warning">少し非力</span></p>
+      <p class="quote">整理のための言語機能 <code>package</code> が他言語に比べて<span class="warning">やや非力</span></p>
     </section>
 
     <section class="slide" id="slide-2" data-slide="04 / 16">
       <div class="kicker">The gap</div>
-      <h2>Go の可視性は、ほぼ <span class="accent">2 段階</span></h2>
+      <h2>Go の可視性は <span class="accent">2 種類しかない</span></h2>
       <div class="vis-levels">
 
         <div class="vis-level">
@@ -1116,7 +1129,7 @@
               <code>ScanUser</code>
             </div>
           </div>
-          <p class="vis-note">package の壁を越える。<br>大文字始まりで書くだけ。</p>
+          <p class="vis-note">ほかの package から使える。<br>名前を大文字で始めるだけ。</p>
         </div>
 
         <div class="vis-level">
@@ -1136,7 +1149,7 @@
               </div>
             </div>
           </div>
-          <p class="vis-note">ファイルの壁は越え放題。<br>コンパイラは何も言わない。</p>
+          <p class="vis-note">ほかのファイルから自由に使える。<br>コンパイラはエラーにしない。</p>
         </div>
 
         <div class="vis-level absent">
@@ -1156,7 +1169,7 @@
               </div>
             </div>
           </div>
-          <p class="vis-note">ファイル単位の private は、<br>Go には無い。</p>
+          <p class="vis-note">ファイル単位の private は<br>Go には無い。</p>
         </div>
 
       </div>
@@ -1165,7 +1178,7 @@
 
     <section class="slide" id="slide-3" data-slide="05 / 16">
       <div class="kicker">Invisible ownership</div>
-      <h2>暗黙の所有権は、コードから見えない</h2>
+      <h2>暗黙的な内部境界を Go は表現しきれない</h2>
       <div class="package-diagram">
         <span class="package-label">package database</span>
         <div class="files">
@@ -1182,44 +1195,44 @@
         <div class="cross-arrow" aria-hidden="true"></div>
         <div class="cross-label">コンパイルは通る</div>
       </div>
-      <p class="quote" style="margin-top:24px">「この helper は、このファイルのもの」—— コンパイラは知らない</p>
+      <p class="quote" style="margin-top:24px">「このヘルパーはこのファイルのもの」という制約は<br>コンパイル時に検査されない</p>
     </section>
 
 
     <section class="slide" id="slide-4" data-slide="06 / 16">
       <div class="kicker">Agentic coding</div>
-      <h2>AI は規約を破るというより、<br><span class="accent">見える API を使う</span></h2>
+      <h2>AI は設計の意図を気にせず参照してしまう</h2>
       <div class="flow">
-        <div class="card"><h3>規約を書く</h3><p><code>CLAUDE.md</code><br>コメント<br>レビュー文化</p></div>
+        <div class="card"><h3>規約を書く</h3><p><code>AGENTS.md</code><br>スキル<br>コメント<br>レビュー文化</p></div>
         <div class="flow-arrow">→</div>
         <div class="card">
           <h3>AI が見るもの</h3>
           <div class="odds">
             <div class="odds-row maybe">
-              コメントの規約
-              <span class="odds-tag">一定確率で読む</span>
+              自然言語での規約
+              <span class="odds-tag">一定確率で読む（非決定論的）</span>
             </div>
             <div class="odds-row sure">
-              見える宣言
-              <span class="odds-tag">必ず見える</span>
+              同一パッケージ内のシンボル
+              <span class="odds-tag">必ず見える（決定論的）</span>
             </div>
           </div>
         </div>
         <div class="flow-arrow">→</div>
-        <div class="card coral"><h3>負債も高速化</h3><p>生成が速いぶん、<br>曖昧な境界も速く崩れる</p></div>
+        <div class="card coral"><h3>境界が守られなくなる</h3><p><span class="warning">非決定論的</span>な判断の<br>ミスが積み重なる</p></div>
       </div>
-      <p class="quote" style="margin-top:34px">自然言語の規約は効く。でも、守られるかどうかは<span class="warning">確率的</span></p>
+      <p class="quote" style="margin-top:34px">自然言語の規約にも効果はある。でも守られるかは<span class="warning nowrap">非決定論的</span></p>
     </section>
 
 
     <section class="slide" id="slide-5" data-slide="07 / 16">
       <div class="kicker">Trade-off</div>
-      <h2>だからといって、package を割れば<br>終わりでもない</h2>
+      <h2>package を分ければ解決するという問題でもない</h2>
       <div class="grid-2">
         <div class="card cyan">
           <span class="big-number">単一</span>
           <h3>フラットに保つ</h3>
-          <p>依存は素直。ただし <strong class="warning">package 内の全宣言が互いに見える。</strong></p>
+          <p>依存関係は単純。<br>ただし <strong class="warning">package 内の全宣言が互いに見える。</strong></p>
         </div>
         <div class="card coral">
           <span class="big-number" style="color:var(--coral)">複数</span>
@@ -1227,29 +1240,28 @@
           <ul>
             <li>循環参照</li>
             <li><code>internal/</code> の階層</li>
-            <li>リファクタリングで<br>境界を変更するコスト</li>
+            <li>リファクタリングで境界を変更するコスト</li>
           </ul>
         </div>
       </div>
-      <p class="quote" style="margin-top:28px">欲しいのは package 分割ではなく、<span class="accent">その内側にある軽い境界</span></p>
+      <p class="quote" style="margin-top:28px">package 分割も重要だが、 Go に足りないのは<span class="accent">軽量な内部境界</span></p>
     </section>
 
 
     <section class="slide" id="slide-6" data-slide="08 / 16">
       <div class="kicker">What declscope guards</div>
-      <h2>declscope が守るのは、<span class="accent">2 種類の境界</span></h2>
+      <h2>declscope が守るのは<span class="accent">境界</span>と<span class="accent">命名</span></h2>
       <div class="rule-pair">
-        <article class="rule-card" data-letter="B">
+        <article class="rule-card">
           <h3><code>boundary</code></h3>
-          <p class="question">この namespace から<br>あの namespace のものに<br>触ってよいか？</p>
+          <p class="question">この namespace から<br>あの namespace のものを<br>使ってよいか？</p>
           <pre><span class="code-bad">orderRepository</span>
-  → normalizeEmail
-     in <span class="code-good">userRepository</span></pre>
+  → normalizeEmail in <span class="code-good">userRepository</span></pre>
           <span class="default">既定で ON</span>
         </article>
-        <article class="rule-card qualify" data-letter="Q">
+        <article class="rule-card qualify">
           <h3><code>qualify</code></h3>
-          <p class="question">シンボルに namespace を含めて<br>識別性を確保しているか？</p>
+          <p class="question">名前に namespace が入っていて<br>どこのものか分かるか？</p>
           <pre><span class="code-bad">scan</span>       → 誰の？
 <span class="code-good">scanUser</span>   → user のもの</pre>
           <span class="default">既定は OFF・ON 推奨</span>
@@ -1261,7 +1273,7 @@
 
     <section class="slide" id="slide-7" data-slide="09 / 16">
       <div class="kicker">Only two concepts</div>
-      <h2>覚えることは <span class="accent">2 つだけ</span></h2>
+      <h2>覚えること</h2>
       <div class="grid-2">
         <div class="card cyan">
           <span class="big-number">01</span>
@@ -1275,11 +1287,10 @@
           <h3>scope は 2 種類</h3>
           <table>
             <tbody>
-              <tr><td><code>private</code></td><td>自分の namespace</td></tr>
-              <tr><td><code>shared</code></td><td>package 内のどこでも</td></tr>
+              <tr><td><code>private</code><span class="scope-default">unexported のデフォルト</span></td><td>自分の namespace</td></tr>
+              <tr><td><code>shared</code><span class="scope-default">Exported のデフォルト</span></td><td>package 内のどこでも</td></tr>
             </tbody>
           </table>
-          <p class="small muted" style="margin-top:14px">public は Go の Exported がすでに担当。</p>
         </div>
       </div>
     </section>
@@ -1287,13 +1298,12 @@
 
     <section class="slide" id="slide-8" data-slide="10 / 16">
       <div class="kicker">Boundary rule</div>
-      <h2><code>boundary</code> 違反への答えは、必ず 2 つ</h2>
+      <h2><code>boundary</code> 違反への対応方法</h2>
       <div class="decision">
         <div class="card cyan">
           <span class="big-number">A</span>
           <h3>境界を守る</h3>
           <p>使用箇所や宣言を同一 namespace に移す。</p>
-          <span class="pill">move usage</span><span class="pill">move declaration</span>
         </div>
         <div class="or">OR</div>
         <div class="card coral">
@@ -1301,9 +1311,9 @@
           <h3>共有を宣言する</h3>
           <pre><span class="code-good">//declscope:shared</span>
 func normalizeEmail(s string) string</pre>
+          <p style="margin-top:18px"><code>normalizeEmail</code> は <code>email.go</code> に移し、<br>共有を宣言する</p>
         </div>
       </div>
-      <p class="quote" style="margin-top:28px"><code>email.go</code> に移し、<strong>共有物だという判断</strong>をソースへ残す</p>
     </section>
 
 
@@ -1323,14 +1333,14 @@ func (s *Statement) Where(...) { ... }</pre>
           </div>
         </div>
       </div>
-      <p class="large" style="margin-top:28px">物理ファイルを出発点にしつつ、<strong>実際の関心範囲</strong>へ合わせられる。</p>
+      <p class="large" style="margin-top:28px">ファイル単位を基本にしながら、<strong>実際のまとまり</strong>に合わせられる。</p>
     </section>
 
 
     <section class="slide" id="slide-10" data-slide="12 / 16">
       <div class="kicker">Qualify rule</div>
-      <h2><code>qualify</code> は、シンボル名のどこかに<br><span class="accent">namespace が含まれること</span>を要求する</h2>
-      <p class="lead">デフォルトではプレフィクスを提案するが、そのまま従う必要はない。直す場所は 2 つある。</p>
+      <h2><code>qualify</code> はシンボル名のどこかに<br><span class="accent">namespace を含めるよう</span>求める</h2>
+      <p class="lead">直す場所は 2 つある。</p>
       <div class="grid-2">
         <div class="card coral">
           <h3>A. 名前のほうを直す</h3>
@@ -1339,7 +1349,7 @@ func (s *Statement) Where(...) { ... }</pre>
             <span class="try-step">↓ namespace をプレフィクスに</span>
             <code class="strike">userRepositoryScanUser</code>
           </div>
-          <p>これが自動修正の提案。でも、<strong class="warning">名前が不自然。</strong></p>
+          <p>namespace をそのまま前に付けると、<strong class="warning">名前が不自然。</strong></p>
         </div>
         <div class="card cyan">
           <h3>B. namespace のほうを直す</h3>
@@ -1351,13 +1361,13 @@ func (s *Statement) Where(...) { ... }</pre>
           <p>すでに <code>user</code> を含んでいる。<strong>名前は変えなくてよい。</strong></p>
         </div>
       </div>
-      <p class="quote">問われているのは、<strong>その名前と置き場所が噛み合っているか</strong></p>
+      <p class="quote"><code>qualify</code> が検査するのは、<strong>名前と置き場所が合っているか</strong></p>
     </section>
 
 
     <section class="slide" id="slide-11" data-slide="13 / 16">
       <div class="kicker">Case study: spf13/cobra</div>
-      <h2>最も古いファイルだけ、<span class="warning">リネームを忘れていた</span></h2>
+      <h2>実例: <span class="warning">リネーム漏れの発見</span></h2>
       <div class="grid-2">
         <div class="card cyan">
           <h3>ほかの completion generators</h3>
@@ -1365,7 +1375,7 @@ func (s *Statement) Where(...) { ... }</pre>
 gen<span class="code-good">Fish</span>Comp
 gen<span class="code-good">PowerShell</span>Comp
 gen<span class="code-good">Bash</span>Comp <span class="code-comment">// V2</span></pre>
-          <p>どれも、自分の shell 名を名乗っている。</p>
+          <p style="margin-top:14px">どれも名前に shell 名が入っている。</p>
         </div>
         <div class="card coral">
           <h3>古い <code>bash_completions.go</code></h3>
@@ -1374,10 +1384,10 @@ gen<span class="code-good">Bash</span>Comp <span class="code-comment">// V2</spa
             <div class="symbol-rename"><code class="before">writeFlag</code><span class="arrow">→</span><code class="after">writeBashFlag</code></div>
             <div class="symbol-rename"><code class="before">writeCommands</code><span class="arrow">→</span><code class="after">writeBashCommands</code></div>
           </div>
-          <p><strong>Bash の名前がなかった。</strong>リネームで namespace を明示。</p>
+          <p><strong>名前に Bash が入っていなかった。</strong><br>リネームで namespace を明示。</p>
         </div>
       </div>
-      <p class="quote" style="margin-top:20px">実在 OSS でも、<span class="accent">フラットパッケージの地雷を検出できた</span></p>
+      <p class="quote" style="margin-top:20px">実在の OSS でも、<span class="accent">フラットなパッケージの問題を検出できた</span></p>
       <p class="footer">spf13/cobra: 14 ファイル / 6,138 行、開始時 boundary 35 / qualify 119 → 最終 0 / 0</p>
     </section>
 
@@ -1394,7 +1404,7 @@ gen<span class="code-good">Bash</span>Comp <span class="code-comment">// V2</spa
           <strong>source code</strong>
           <code>//declscope:shared</code>
           <code>//declscope:namespace user</code>
-          <span class="source-caption">診断・ディレクティブ・導入 skill</span>
+          <span class="source-caption">診断・directive・導入 skill</span>
         </div>
         <div class="flow-arrow">→</div>
         <div class="avatar">🤖<br>次の agent</div>
@@ -1411,12 +1421,12 @@ gen<span class="code-good">Bash</span>Comp <span class="code-comment">// V2</spa
 
     <section class="slide" id="slide-13" data-slide="15 / 16">
       <div class="kicker">Takeaways</div>
-      <h2>フラットさを保ったまま、<br><span class="accent">内側の境界を検査する</span></h2>
+      <h2>フラットなパッケージの<br><span class="accent">内部境界を検査する</span></h2>
       <div class="summary-list">
         <div class="summary-item"><span class="check">✓</span><span>Go にはファイル単位の private がない</span></div>
-        <div class="summary-item"><span class="check">✓</span><span>暗黙の所有は、人にも AI にも見えにくい</span></div>
-        <div class="summary-item"><span class="check">✓</span><span>declscope は越境を決定論的に検査する</span></div>
-        <div class="summary-item"><span class="check">✓</span><span>答えは「守る」か「共有を宣言する」</span></div>
+        <div class="summary-item"><span class="check">✓</span><span>暗黙の内部境界は人にも AI にも見えにくい</span></div>
+        <div class="summary-item"><span class="check">✓</span><span>declscope は境界違反を<span class="accent">決定論的</span>に検査する</span></div>
+        <div class="summary-item"><span class="check">✓</span><span>対応は「境界を守る」か「共有を宣言する」</span></div>
         <div class="summary-item"><span class="check">✓</span><span>directive が設計判断の引き継ぎになる</span></div>
       </div>
       <div class="url-box">github.com/mpyw/declscope</div>
@@ -1425,7 +1435,7 @@ gen<span class="code-good">Bash</span>Comp <span class="code-comment">// V2</spa
 
     <section class="slide" id="slide-14" data-slide="16 / 16">
       <div class="kicker">Appendix</div>
-      <h2>それぞれの Linter に、それぞれの境界</h2>
+      <h2>depguard・declscope・deadcode が守る境界</h2>
       <img
         class="original-boundaries"
         src="../../declscope/docs/boundaries.png"
