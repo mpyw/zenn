@@ -182,7 +182,7 @@ order_repository.go:21:20:      used here, in namespace "orderRepository"
 
 | 対応 | やり方 |
 |:---|:---|
-| 境界を守る | 呼び出しを namespace の内側に移す |
+| 境界を守る | 使用箇所や宣言を同一 namespace に移す |
 | 意図的に共有する | `//declscope:shared` を書く。 `-fix` が挿入してくれる<br>（テストからしか使われていなければ `//declscope:shared(test)`） |
 
 今回はどちらでしょうか。メールアドレスの正規化は，どちらのリポジトリのものでもありません。となると本当にやりたいのは **第三の場所への切り出し**，つまり `email.go` を作ってそこに移すことのはずです。
