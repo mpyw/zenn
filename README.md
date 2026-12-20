@@ -61,6 +61,11 @@
 - [🧩 TypeScript で「コンストラクタで渡さなかった引数だけ後で必須にする」の型制約を書く](https://zenn.dev/yumemi_inc/articles/3c063143fe884a)
   &nbsp;[[✍Edit]️](./articles/3c063143fe884a.md)
 
+## Security
+
+- **[🔑 本当にあなたのアプリケーションに DPoP 認証方式は必要ですか？](https://zenn.dev/yumemi_inc/articles/do-you-really-need-dpop)**
+  &nbsp;[[✍Edit]️](./articles/do-you-really-need-dpop.md)
+
 ## その他
 
 - **[🏷️ OK Claude, テプラのラベル作っといて](https://zenn.dev/yumemi_inc/articles/tepra-tm2-claude-labels)**
