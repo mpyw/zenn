@@ -11,7 +11,7 @@ publication_name: "yumemi_inc"
 
 DPoP（Demonstrating Proof of Possession，RFC 9449）は，OAuth 2.0 のトークンを「持っているだけでは使えない」ようにする拡張です。Auth0 などの IdP や認可サーバー製品にも対応が広がり，設定 1 つで有効にできる場面も増えてきました。
 
-では，**すでに IdP を使っている SPA で，DPoP を有効にすると何がどれだけ良くなるのか**。DPoP は無料ではありません。クライアントは Proof を作り，API は Proof を検証し，nonce を使うならその追従も要ります。何から守ってくれて，何からは守ってくれないのかを知らずに入れると，コストに見合わないか，守られているつもりで穴が残ります。
+では，**すでに IdP を使っている SPA で，DPoP を有効にすると何がどれだけ良くなるのか**。DPoP はゼロコストではありません。クライアントは Proof を作り，API は Proof を検証し，nonce を使うならその追従も要ります。何から守ってくれて，何からは守ってくれないのかを知らずに入れると，コストに見合わないか，守られているつもりで穴が残ります。
 
 この記事では，IdP を使う SPA の構成として以下の 3 つを比べます。
 
@@ -22,6 +22,10 @@ DPoP（Demonstrating Proof of Possession，RFC 9449）は，OAuth 2.0 のトー�
 | **C: BFF** | トークンはサーバー側の BFF（Backend for Frontend）が持ち，ブラウザとはセッション Cookie でやりとりする | なし |
 
 DPoP の公平な比較相手は，同じトークンを Bearer のまま使う A です。そのうえで，そもそもトークンをブラウザに置かない C とも比べます。攻撃シナリオごとに 3 つの構成の差を整理したうえで，**DPoP の設定や実装を誤ったときにどう壊れるか**とコストを比べ，どの構成を選ぶべきかを考えます。
+
+A と C の中間には，リフレッシュトークンだけを HttpOnly Cookie に置き，アクセストークンを SPA に渡す構成もあります。この記事では最後のコラムで簡単に触れるだけにとどめ，作り方は別の記事にまとめました。
+
+https://zenn.dev/yumemi_inc/articles/refresh-token-in-httponly-cookie
 
 :::message
 **IdP も OAuth も使っていない場合は，DPoP は検討の対象外です。**
