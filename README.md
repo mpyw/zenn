@@ -65,7 +65,7 @@
 
 - **[🔑 本当にあなたのアプリケーションに DPoP 認証方式は必要ですか？](https://zenn.dev/yumemi_inc/articles/do-you-really-need-dpop)**
   &nbsp;[[✍Edit]️](./articles/do-you-really-need-dpop.md)
-- **[🍪 SPA のリフレッシュトークンを HttpOnly Cookie に置く構成の作り方](https://zenn.dev/yumemi_inc/articles/refresh-token-in-httponly-cookie)**
+- **[🍪 SPA のリフレッシュトークンを HttpOnly Cookie に置く構成の作り方と DBSC](https://zenn.dev/yumemi_inc/articles/refresh-token-in-httponly-cookie)**
   &nbsp;[[✍Edit]️](./articles/refresh-token-in-httponly-cookie.md)
 
 ## その他
