@@ -149,6 +149,18 @@ Lax の Cookie はクロスサイトからのトップレベルのナビゲー�
 Set-Cookie: refresh_token=攻撃者のトークン; Domain=example.com; Path=/auth; Secure; HttpOnly
 ```
 
+```mermaid
+sequenceDiagram
+    participant E as evil.example.com
+    participant B as 被害者のブラウザ
+    participant A as app.example.com
+
+    E-->>B: Set-Cookie: refresh_token=攻撃者のトークン<br>Domain=example.com，Path=/auth
+    Note over B: 正規の refresh_token（Path=/）と<br>攻撃者の refresh_token（Path=/auth）が並ぶ
+    B->>A: POST /auth/refresh<br>Cookie: 同じ名前の refresh_token が 2 つ<br>（Path が長い攻撃者のものが先に並ぶことが多い）
+    Note over A: どちらを使うかが不定になる
+```
+
 こうされると，以下のようなことが起こり得ます。
 
 - **攻撃者自身のリフレッシュトークンを被害者のブラウザに押し込める。** 被害者は気づかずに攻撃者のアカウントで操作を続け，入力した情報が攻撃者に渡る（Login CSRF の一種）
@@ -295,6 +307,20 @@ WHERE id = ?
 - **複数のタブがほぼ同時にリフレッシュする。** どちらのタブも同じ Cookie を送るので，後から届いたほうは使用済みのトークンを提示したことになる
 - **リフレッシュのレスポンスが届かずに再送する。** サーバーではローテーションが済んでいるのに，ブラウザには新しい Cookie が保存されていないので，再送は使用済みのトークンを提示することになる
 
+```mermaid
+sequenceDiagram
+    participant T1 as タブ 1
+    participant T2 as タブ 2
+    participant A as 認証エンドポイント
+
+    Note over T1,T2: どちらのタブも Cookie は RT1
+    T1->>A: POST /auth/refresh（RT1）
+    T2->>A: POST /auth/refresh（RT1）
+    A-->>T1: 新しいアクセストークン<br>Set-Cookie: RT2（RT1 は使用済み）
+    A->>A: タブ 2 の RT1 は使用済み → 再利用と判定
+    A-->>T2: 401<br>（ファミリーごと失効し，RT2 も使えなくなる）
+```
+
 どちらも再利用と判定されてファミリーごと失効し，正規のユーザーがログアウトさせられます。前述のとおりローテーションは頻繁に走るので，これは現実によく起こります。対策は 2 つあり，両方を組み合わせるのがおすすめです。
 
 ### クライアント側: Web Locks API でタブ間のリフレッシュを直列化する
@@ -393,6 +419,25 @@ DBSC はセッション Cookie を守るために設計されたものですが�
 - 登録が済んだことを，トークンファミリーに記録する
 - リフレッシュエンドポイントは，登録済みのファミリーに対しては，リフレッシュトークンに加えて**同じファミリーに紐付いた DBSC の Cookie が有効であること**を求める。アクセストークンを取り直す `/auth/refresh` を DBSC のセッションの対象に含めておけば，短命な Cookie が切れていても，ブラウザが先に更新を済ませてから送ってくれる
 - DBSC の Cookie の確認は，リフレッシュトークンを使用済みにする前に行う。ブラウザが更新を見送ることもあるので（`Secure-Session-Skipped` ヘッダが付く），確認に失敗してもファミリーは失効させず，再試行できるエラーを返す
+
+```mermaid
+sequenceDiagram
+    participant B as ブラウザ
+    participant A as 認証エンドポイント
+
+    Note over B: Cookie: リフレッシュトークン（Bearer）<br>Cookie: DBSC で守る短命な Cookie
+    opt 短命な Cookie が切れている
+        Note over B: /auth/refresh を待たせて，先に DBSC の更新を行う
+        B->>A: 更新用のエンドポイント
+        A-->>B: チャレンジ
+        B->>A: 端末内の鍵で署名したチャレンジ
+        A-->>B: 新しい短命な Cookie
+    end
+    B->>A: POST /auth/refresh<br>Cookie: リフレッシュトークン，短命な Cookie
+    A->>A: 登録済みのファミリーなら，<br>同じファミリーの短命な Cookie が有効かを確認
+    A->>A: リフレッシュトークンをローテーション
+    A-->>B: 新しいアクセストークン<br>Set-Cookie: 新しいリフレッシュトークン
+```
 
 登録が済んでいないファミリー（対応していないブラウザなど）は，これまでどおりリフレッシュトークンだけで動きます。登録済みのファミリーなら，リフレッシュトークンの Cookie だけを持ち出されても使えません。DBSC の Cookie と一緒に持ち出されても，攻撃者がリフレッシュできるのはその Cookie が切れるまでで，最後に取得したアクセストークンが切れれば何もできなくなります。
 
