@@ -127,6 +127,12 @@ nonce は，未来の時刻を入れた Proof を作り溜めて持ち出す攻�
 また，nonce は認可サーバーとリソースサーバーがそれぞれ別々に払い出します。API 呼び出しの Proof の作り溜めを防ぎたいなら，IdP だけでなく **自分たちの API でも nonce を要求する**必要があります。
 :::
 
+yutotuy さんが，DPoP の仕組みをわかりやすくまとめた記事を書かれているので紹介します！
+
+https://zenn.dev/indigo_san/articles/dpop-instead-of-bearer
+
+IdP やライブラリの対応状況まで表で整理されているので，DPoP をこれから使ってみたい方はぜひ読んでみてください。
+
 # 比較する 3 つの構成
 
 ## 構成 A: Bearer
