@@ -1,6 +1,6 @@
 ---
 title: "本当にあなたのアプリケーションに DPoP 認証方式は必要ですか？"
-emoji: "🔑"
+emoji: "🍩"
 type: "tech"
 topics: ["security", "oauth", "dpop", "spa", "bff"]
 published: true
