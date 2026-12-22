@@ -15,14 +15,14 @@ SPA でアクセストークンを使いたいが，リフレッシュトーク�
 
 ## この記事が扱う範囲
 
-ブラウザで使う資格情報は，「JavaScript が送るトークンか，ブラウザが自動で送る Cookie か」と「Bearer か，鍵に紐付けるか」の 2 つの軸で，4 つに分けられます。
+ブラウザで使う資格情報は，「JavaScript が明示的に送るか，ブラウザが自動で送るか」と「Bearer か，鍵に紐付けるか」の 2 つの軸で，4 つに分けられます。表には，それぞれの代表例を挙げました。
 
 | | Bearer<br>（持っていれば使える） | 鍵に紐付ける<br>（持っているだけでは使えない） |
 |:--|:--|:--|
-| **トークン**<br>（JavaScript が `Authorization` ヘッダで送る） | **Bearer Token**<br>JavaScript から読める。盗まれればそのまま使える | **DPoP**<br>JavaScript が鍵で Proof に署名する。トークンだけ盗まれても使えない |
-| **Cookie**<br>（ブラウザが自動で送る） | 📍 **Bearer Cookie**<br>HttpOnly なら JavaScript から読めない。盗まれればそのまま使える | 📍 **DBSC**<br>ブラウザが端末内で保護された鍵（TPM など）で短命な Cookie を更新する。Cookie だけ盗まれても，期限が切れれば使えなくなる |
+| **明示送付**<br>（JavaScript が値を直接扱い，リクエストに付ける） | **Bearer Token**<br>`Authorization` ヘッダで送る。JavaScript から読める。盗まれればそのまま使える | **DPoP**<br>JavaScript が鍵で Proof に署名する。トークンだけ盗まれても使えない |
+| **自動送付**<br>（ブラウザがリクエストに付ける） | 📍 **Bearer Cookie**<br>HttpOnly なら JavaScript から読めない。盗まれればそのまま使える | 📍 **DBSC**<br>ブラウザが端末内で保護された鍵（TPM など）で短命な Cookie を更新する。Cookie だけ盗まれても，期限が切れれば使えなくなる |
 
-この記事が扱うのは，📍 を付けた**下の行（Bearer Cookie と DBSC）** です。この記事の構成では，リフレッシュトークンを Bearer Cookie として HttpOnly Cookie に置き，必要なら DBSC で端末に紐付けます。アクセストークンは Bearer Token として SPA に渡しますが，その守り方はこの記事の主題ではありません。
+この記事が扱うのは，📍 を付けた**下の行（自動送付の Bearer Cookie と DBSC）** です。この記事の構成では，リフレッシュトークンを Bearer Cookie として HttpOnly Cookie に置き，必要なら DBSC で端末に紐付けます。アクセストークンは Bearer Token として SPA に渡しますが，その守り方はこの記事の主題ではありません。
 
 上の行の Bearer Token と DPoP の比較，それに BFF を加えた比較は，別の記事にまとめました。
 

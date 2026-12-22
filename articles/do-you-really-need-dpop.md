@@ -15,14 +15,14 @@ DPoP（Demonstrating Proof of Possession，RFC 9449）は，OAuth 2.0 のトー�
 
 ## この記事が扱う範囲
 
-ブラウザで使う資格情報は，「JavaScript が送るトークンか，ブラウザが自動で送る Cookie か」と「Bearer か，鍵に紐付けるか」の 2 つの軸で，4 つに分けられます。
+ブラウザで使う資格情報は，「JavaScript が明示的に送るか，ブラウザが自動で送るか」と「Bearer か，鍵に紐付けるか」の 2 つの軸で，4 つに分けられます。表には，それぞれの代表例を挙げました。
 
 | | Bearer<br>（持っていれば使える） | 鍵に紐付ける<br>（持っているだけでは使えない） |
 |:--|:--|:--|
-| **トークン**<br>（JavaScript が `Authorization` ヘッダで送る） | 📍 **Bearer Token**<br>JavaScript から読める。盗まれればそのまま使える | 📍 **DPoP**<br>JavaScript が鍵で Proof に署名する。トークンだけ盗まれても使えない |
-| **Cookie**<br>（ブラウザが自動で送る） | **Bearer Cookie**<br>HttpOnly なら JavaScript から読めない。盗まれればそのまま使える | **DBSC**<br>ブラウザが端末内で保護された鍵（TPM など）で短命な Cookie を更新する。Cookie だけ盗まれても，期限が切れれば使えなくなる |
+| **明示送付**<br>（JavaScript が値を直接扱い，リクエストに付ける） | 📍 **Bearer Token**<br>`Authorization` ヘッダで送る。JavaScript から読める。盗まれればそのまま使える | 📍 **DPoP**<br>JavaScript が鍵で Proof に署名する。トークンだけ盗まれても使えない |
+| **自動送付**<br>（ブラウザがリクエストに付ける） | **Bearer Cookie**<br>HttpOnly なら JavaScript から読めない。盗まれればそのまま使える | **DBSC**<br>ブラウザが端末内で保護された鍵（TPM など）で短命な Cookie を更新する。Cookie だけ盗まれても，期限が切れれば使えなくなる |
 
-この記事が扱うのは，📍 を付けた**上の行（Bearer Token と DPoP）** です。
+この記事が扱うのは，📍 を付けた**上の行（明示送付の Bearer Token と DPoP）** です。
 
 下の行の Bearer Cookie は，この記事でも BFF とブラウザの間で使います。ただし，Cookie の作り方や DBSC との組み合わせ方は，別の記事にまとめました。
 
